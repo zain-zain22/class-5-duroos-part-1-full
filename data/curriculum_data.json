@@ -1,5 +1,5 @@
 {
-  "version": 1796995437299,
+  "version": 1797005396850,
   "classes": [
     {
       "id": "cls_1",
@@ -67,6 +67,18 @@
         }
       },
       "Zidan": {
+        "classId": "cls_1",
+        "status": {
+          "ch_1": "unlocked"
+        }
+      },
+      "Shahzad": {
+        "classId": "cls_1",
+        "status": {
+          "ch_1": "unlocked"
+        }
+      },
+      "Sulathana": {
         "classId": "cls_1",
         "status": {
           "ch_1": "unlocked"
