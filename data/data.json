@@ -1,26 +1,10 @@
 {
-    "madrassas": [
-        {
-            "name": "ഇൽഫത്തുൽ ഇസ്ലാം",
-            "metaInfo": "Class Info",
-            "students": [
-                "Ayan",
-                "Azim",
-                "Rayan",
-                "Shaziya",
-                "Sulthana",
-                "Yaseen",
-                "Zahran",
-                "Zidan"
-            ]
-        },
-        {
-            "name": "Izzathul islam",
-            "metaInfo": "Class Info",
-            "students": [
-                "Hashim"
-            ]
-        }
-    ],
-    "words": []
+  "version": 1796995439787,
+  "globalInfo": {
+    "class": "",
+    "subject": "",
+    "part": "",
+    "lessonName": ""
+  },
+  "words": []
 }
