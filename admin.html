@@ -38,7 +38,22 @@ audio { margin-top: 5px; display: none; width: 100%; }
 .loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); color: white; justify-content: center; align-items: center; font-size: 20px; font-weight: bold; z-index: 9999; } 
 .page-badge { background: #34495e; color: white; padding: 5px 10px; border-radius: 4px; font-size: 12px; float: right; } 
 .manage-item { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 8px; border-bottom: 1px solid #eee; font-size: 14px; color: #333; } 
-.hidden-page { opacity: 0.5; background: #f1f2f6; } 
+.hidden-page { opacity: 0.5; background: #f1f2f6; }
+.menu-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+.menu-btn { width:auto; padding:9px 14px; margin:0; font-size:14px; background:#ecf0f1; color:#2c3e50; border:2px solid #dfe6e9; border-radius:10px; cursor:pointer; }
+.menu-btn.active { background:#e67e22; color:#fff; border-color:#d35400; }
+.menu-btn.subj.active { background:#3498db; border-color:#2980b9; }
+.menu-btn.tool { background:#fff; border:1px dashed #95a5a6; padding:7px 10px; font-size:13px; }
+.round-chap { width:78px; height:78px; border-radius:50%; margin:0; padding:4px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#ecf0f1; color:#2c3e50; border:3px solid #dfe6e9; cursor:pointer; line-height:1.15; }
+.round-chap b { font-size:20px; }
+.round-chap span { font-size:10px; max-width:66px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.round-chap.active { background:#9b59b6; color:#fff; border-color:#6c3483; box-shadow:0 0 0 3px rgba(155,89,182,.25); }
+.round-chap.hid { opacity:.45; }
+.round-chap.add { background:#fff; border:3px dashed #2ecc71; color:#27ae60; font-size:30px; }
+.std-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; background:#fff; padding:8px; border-bottom:1px solid #eee; font-size:14px; }
+.std-row select { width:auto; margin:0; padding:5px; font-size:13px; }
+.st-unlocked { background:#eafaf1; } .st-pending { background:#fef9e7; } .st-locked { background:#fdedec; }
+ 
 .grid-2 { display: flex; gap: 10px; }
 .grid-2 div { flex: 1; }
 
@@ -84,50 +99,62 @@ audio { margin-top: 5px; display: none; width: 100%; }
 <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx" onchange="saveTokenToLocal()"> 
 </div> 
 
-<div class="admin-box" style="border-top: 4px solid #9b59b6;"> 
-<h2>📚 പൊതുവായ വിവരങ്ങൾ (General Info)</h2> 
-<div class="section" style="background: #fdf2fa;">
-<div class="grid-2">
-    <div><label>ക്ലാസ് (Class):</label><input type="text" id="globalClass" placeholder="Class 4"></div>
-    <div><label>വിഷയം (Subject):</label><input type="text" id="globalSubject" placeholder="ഫിഖ്ഹ്"></div>
+<div class="admin-box" style="border-top: 4px solid #3498db;">
+<h2>① 🏫 മദ്രസ ചേർക്കുക / തിരഞ്ഞെടുക്കുക</h2>
+<p id="syncStatus" style="color:#27ae60; font-weight:bold; text-align:center; margin:0; font-size:13px;">🔄 ഗിറ്റ്ഹബ്ബ് സിങ്ക് ലോഡ് ചെയ്യുന്നു...</p>
+<input type="text" id="madrasaName" placeholder="പുതിയ മദ്രസയുടെ പേര്">
+<button class="btn-blue" onclick="addMadrasaData()">➕ മദ്രസ ചേർക്കുക</button>
+<label>മദ്രസ തിരഞ്ഞെടുക്കുക:</label>
+<select id="madrasaSelect" onchange="onMadrasaChange()"></select>
+<div id="madrasaManageList" style="margin-top:10px; max-height:150px; overflow-y:auto; background:#f9f9f9; padding:5px; border-radius:4px;"></div>
 </div>
+
+<div class="admin-box" style="border-top: 4px solid #2ecc71;">
+<h2>② 👤 കുട്ടികൾ & 🎓 പ്രമോഷൻ</h2>
 <div class="grid-2">
-    <div><label>പാർട്ട് (Part):</label><input type="text" id="globalPart" placeholder="Part 1"></div>
-    <div><label>ചാപ്റ്റർ (Chapter):</label><input type="text" id="globalChapter" placeholder="Chapter 2"></div>
+  <div><label>കുട്ടിയുടെ പേര്:</label><input type="text" id="studentName" placeholder="പേര് എഴുതുക"></div>
+  <div><label>ക്ലാസ്സ്:</label><select id="studentClassSelect"></select></div>
 </div>
+<button class="btn-green" onclick="addStudentData()">➕ കുട്ടിയെ ചേർക്കുക</button>
+<div id="studentManageList" style="margin-top:10px; max-height:260px; overflow-y:auto; background:#f9f9f9; padding:5px; border-radius:4px;"></div>
+</div>
+
+<div class="admin-box" style="border-top: 4px solid #e67e22;">
+<h2>③ 🎓 ക്ലാസ്സുകൾ</h2>
+<div id="classBar" class="menu-bar"></div>
+<h2 style="margin-top:16px;">④ 📘 വിഷയങ്ങൾ <small id="classLabel" style="color:#7f8c8d;"></small></h2>
+<div id="subjectBar" class="menu-bar"></div>
+<h2 style="margin-top:16px;">⑤ ⭕ ചാപ്റ്ററുകൾ <small id="subjectLabel" style="color:#7f8c8d;"></small></h2>
+<div id="chapterBar" class="menu-bar"></div>
+</div>
+
+<div class="admin-box" id="chapterEditorBox" style="border-top: 4px solid #9b59b6; display:none;">
+<h2>⑥ ✏️ <span id="chapterEditorTitle"></span></h2>
+<label>ചാപ്റ്ററിന്റെ പേര്:</label>
+<input type="text" id="globalChapter" placeholder="Chapter 1" oninput="onChapterNameInput()">
 <label>പാഠത്തിന്റെ പേര് (Lesson Name):</label>
 <input type="text" id="globalLessonName" placeholder="വുളൂഅ്">
-
-<label style="margin-top: 10px; display: block;">യൂട്യൂബ് വീഡിയോ ലിങ്ക് (YouTube Link):</label>
+<label>യൂട്യൂബ് വീഡിയോ ലിങ്ക്:</label>
 <input type="text" id="globalYoutubeLink" placeholder="https://www.youtube.com/watch?v=xxxxx">
-
-<label style="margin-top: 10px; display: block;">പാഠം തിരിച്ചുള്ള വീഡിയോ ലിങ്കുകൾ (ഓപ്ഷണൽ - LKG, ഒന്നാം ക്ലാസ്സിന്):</label>
-<p style="font-size:11px; color:#555; margin:0 0 4px 0;">ഓരോ വരിയിലും: പാഠം നമ്പർ | ലിങ്ക്. ഏറ്റവും വലിയ പാഠം നമ്പറിൻ്റെ വീഡിയോ ആണ് കുട്ടിക്ക് കാണിക്കുക. ഒന്നും നൽകിയില്ലെങ്കിൽ മുകളിലെ പൊതു ലിങ്ക് ഉപയോഗിക്കും.</p>
-<textarea id="lessonVideosInput" style="min-height:80px; font-size:13px;" placeholder="1 | https://youtu.be/xxxxxxxxxxx
-2 | https://youtu.be/yyyyyyyyyyy"></textarea>
+<label>പാഠം തിരിച്ചുള്ള വീഡിയോ ലിങ്കുകൾ (ഓപ്ഷണൽ):</label>
+<p style="font-size:11px; color:#555; margin:0 0 4px 0;">ഓരോ വരിയിലും: പാഠം നമ്പർ | ലിങ്ക്.</p>
+<textarea id="lessonVideosInput" style="min-height:70px; font-size:13px;" placeholder="1 | https://youtu.be/xxxxxxxxxxx"></textarea>
+<div style="display:flex; gap:6px; margin-top:8px;">
+  <button class="btn-action" style="margin:0;" onclick="toggleChapterHidden()">👁️ Hide / Show ചാപ്റ്റർ</button>
+  <button class="btn-danger" style="margin:0;" onclick="deleteCurrentChapter()">🗑️ ചാപ്റ്റർ ഒഴിവാക്കുക</button>
 </div>
-</div> 
+<p style="font-size:12px; color:#7f8c8d; margin:8px 0 0 0;">താഴെയുള്ള ടാബുകളിൽ ഈ ചാപ്റ്ററിന്റെ പാഠപുസ്തകം, ക്വിസ്സ്, വാക്കുകൾ, റീഡിങ്, പോയിന്റുകൾ എന്നിവ ചേർക്കുക.</p>
+</div>
 
-<div class="admin-box"> 
-<h2>🏫 മദ്രസ & വിദ്യാർത്ഥി മാനേജ്‌മെന്റ്</h2> 
-<p id="syncStatus" style="color: #27ae60; font-weight: bold; text-align: center; margin: 0; font-size: 13px;">🔄 ഗിറ്റ്ഹബ്ബ് സിങ്ക് ലോഡ് ചെയ്യുന്നു...</p> 
-<div class="section"> 
-<h4>1. മദ്രസകൾ നിയന്ത്രിക്കുക:</h4> 
-<input type="text" id="madrasaName" placeholder="മദ്രസയുടെ പേര് എഴുതുക"> 
-<button class="btn-blue" onclick="addMadrasaData()">➕ മദ്രസ ലിസ്റ്റിലേക്ക് ചേർക്കുക</button> 
-<div id="madrasaManageList" style="margin-top: 10px; max-height: 150px; overflow-y: auto; background: #f9f9f9; padding: 5px; border-radius: 4px;"></div> 
-</div> 
-<div class="section"> 
-<h4>2. കുട്ടികളെ നിയന്ത്രിക്കുക:</h4> 
-<label>മദ്രസ തിരഞ്ഞെടുക്കുക:</label> 
-<select id="madrasaSelect" onchange="loadStudentManageList()"></select> 
-<input type="text" id="studentName" placeholder="കുട്ടിയുടെ പേര് എഴുതുക"> 
-<button class="btn-green" onclick="addStudentData()">➕ കുട്ടിയെ ലിസ്റ്റിലേക്ക് ചേർക്കുക</button> 
-<div id="studentManageList" style="margin-top: 10px; max-height: 150px; overflow-y: auto; background: #f9f9f9; padding: 5px; border-radius: 4px;"></div> 
-</div> 
-</div> 
+<div class="admin-box" id="timetableBox" style="border-top: 4px solid #16a085;">
+<h2>⑦ 🗓️ ടൈംടേബിൾ (Study Queue) & ലോക്ക്/അൺലോക്ക്</h2>
+<div id="timetableList"></div>
+<label style="margin-top:10px; display:block;">കുട്ടിയെ തിരഞ്ഞെടുക്കുക (മുകളിലെ മദ്രസ, ഈ ക്ലാസ്സ്):</label>
+<select id="statusStudentSelect" onchange="renderStatusList()"></select>
+<div id="statusList"></div>
+</div>
 
-<div class="tab-container">
+<div class="tab-container" id="tabContainer">
     <button class="tab-btn tab-active" id="tabBookBtn" onclick="switchTab('book')">📖 പാഠപുസ്തകം</button>
     <button class="tab-btn" id="tabQuizBtn" onclick="switchTab('quiz')">📝 ക്വിസ്സ് റൂം</button>
     <button class="tab-btn" id="tabLiveWordBtn" onclick="switchTab('liveword')">⚙️ വേർഡ് ആപ്പ്</button>
@@ -1348,8 +1375,8 @@ function createLiveWordRowElement(rowId, malVal='', arbiVal='', audioName='', is
             <div><button type="button" class="btn-action" style="padding:3px 6px;font-size:11px;" onclick="toggleLiveWordHidden(${rowId})">${hiddenItem ? '🔓 Unhide' : '👁️ Hide'}</button><button type="button" class="btn-danger" style="padding:3px 6px; font-size:11px;" onclick="removeLiveWordRowElement(${rowId})">🗑️</button></div>
         </div>
         <div class="grid-2">
-            <div><label style="font-size:11px;">മലയാളം:</label><input type="text" id="live_mal_${rowId}" value="${malVal}" oninput="handleLiveAutoConvert(${rowId})"></div>
-            <div><label style="font-size:11px;">അറബി മലയാളം:</label><input type="text" id="live_arbi_${rowId}" class="arabic-input" value="${arbiVal}"></div>
+            <div><label style="font-size:11px;">മലയാളം:</label><input type="text" id="live_mal_${rowId}" value="${escHtml(malVal)}" oninput="handleLiveAutoConvert(${rowId})"></div>
+            <div><label style="font-size:11px;">അറബി മലയാളം:</label><input type="text" id="live_arbi_${rowId}" class="arabic-input" value="${escHtml(arbiVal)}"></div>
         </div>
         <div style="margin: 5px 0;">
             <button type="button" class="btn-purple" style="padding: 6px; font-size: 12px; margin: 0;" onclick="openQuizModal('${rowId}')">✍️ ഈ വാക്കിന് ഹാൻഡ്‌റൈറ്റിംഗ് റെക്കോർഡ് ചെയ്യുക</button>
@@ -1627,7 +1654,566 @@ async function publishToGitHubDirectly() {
         overlay.style.display = 'none';
     }
 }
+
+/* =====================================================================
+   കരിക്കുലം ലെയർ: ക്ലാസ്സ് → വിഷയം → ചാപ്റ്റർ, പ്രമോഷൻ, ടൈംടേബിൾ, ലോക്ക്/അൺലോക്ക്
+   (മുകളിലെ പഴയ ഫംഗ്ഷനുകളിൽ ചിലത് ഇവിടെ പുതിയ രൂപത്തിൽ മാറ്റി നിർവചിച്ചിരിക്കുന്നു)
+   ===================================================================== */
+let curriculum = { classes: [], students: {} };
+let currentClassId = null, currentSubjectId = null, currentChapterId = null, lastTab = 'book';
+let chapterStore = {}, deletedChapterIds = [], origCurrSnap = null, origAggSnap = null;
+const DEFAULT_SAVE_PAGE_TEXT = document.getElementById('btnSavePageFinal').innerText;
+const STATUS_LABELS = { unlocked: '🔓 Unlocked', pending: '⏳ Pending', locked: '🔒 Locked' };
+
+function uid(p) { return p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+function escHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function snap(obj) { if (!obj) return null; let c = Object.assign({}, obj); delete c.version; return JSON.stringify(c); }
+function emptyChapterStore(persisted) {
+    return { info: { lessonName: '', youtubeLink: '', lessonVideos: [] }, pages: [], quiz: [], words: [], reading: [], points: [], workPdf: '', persisted: !!persisted,
+        orig: { book: null, quiz: null, words: null, reading: null, points: null, work: null } };
+}
+async function readJsonFile(path) { let r = await ghFetch(path + '?t=' + Date.now()); return r.ok ? await r.json() : null; }
+
+async function loadChapterStore(base, keepOrig) {
+    let st = emptyChapterStore(keepOrig);
+    let names = ['data_book.json', 'quiz_data.json', 'data.json', 'data_reading.json', 'data_points.json', 'work_pdf.json'];
+    let [book, quiz, words, reading, points, work] = await Promise.all(names.map(n => readJsonFile(base + n)));
+    if (book) {
+        let gi = book.globalInfo || {};
+        st.globalInfoRaw = gi;
+        st.info = { lessonName: gi.lessonName || '', youtubeLink: gi.youtubeLink || '', lessonVideos: gi.lessonVideos || [] };
+        if (Array.isArray(book.pages)) st.pages = book.pages.map(p => ({ ...p, isNewPage: false }));
+    }
+    if (quiz && Array.isArray(quiz.questions)) st.quiz = quiz.questions.map(q => ({ ...q, isNew: false }));
+    if (words && Array.isArray(words.words)) st.words = words.words.map(w => ({ ...w, isNew: false, hidden: !!(w.hidden || w.isHidden) }));
+    if (reading && Array.isArray(reading.lessons)) st.reading = reading.lessons;
+    if (points && Array.isArray(points.points)) st.points = points.points.map(p => ({ ...p, isNew: false }));
+    if (work && work.pdf) st.workPdf = work.pdf;
+    if (keepOrig) st.orig = { book: snap(book), quiz: snap(quiz), words: snap(words), reading: snap(reading), points: snap(points), work: snap(work) };
+    return st;
+}
+
+/* ---------- ലുക്കപ്പ് ---------- */
+function getClass(id) { return curriculum.classes.find(c => c.id === id) || null; }
+function getSubject(cls, id) { return cls ? (cls.subjects.find(s => s.id === id) || null) : null; }
+function getChapterRef(id) {
+    for (let cls of curriculum.classes) for (let sub of cls.subjects) for (let ch of sub.chapters) if (ch.id === id) return { cls, sub, ch };
+    return null;
+}
+function normClass(c) {
+    c.subjects = Array.isArray(c.subjects) ? c.subjects : [];
+    c.subjects.forEach(s => { s.chapters = Array.isArray(s.chapters) ? s.chapters : []; });
+    c.timetable = Array.isArray(c.timetable) ? c.timetable : [];
+    let all = [];
+    c.subjects.forEach(s => s.chapters.forEach(ch => all.push(ch.id)));
+    c.timetable = c.timetable.filter(id => all.includes(id));
+    all.forEach(id => { if (!c.timetable.includes(id)) c.timetable.push(id); });
+    return c;
+}
+
+/* ---------- ചാപ്റ്റർ എഡിറ്റർ ↔ സ്റ്റോർ ---------- */
+function captureLiveWords() {
+    let out = [];
+    document.querySelectorAll('.word-card-live').forEach(row => {
+        let id = row.id.replace('live_row_', '');
+        let malEl = document.getElementById(`live_mal_${id}`); if (!malEl) return;
+        let mal = malEl.value.trim();
+        let arbi = document.getElementById(`live_arbi_${id}`).value.trim();
+        let statusSpan = document.getElementById(`live_status_${id}`);
+        let savedAudio = statusSpan ? statusSpan.getAttribute('data-saved-audio') : '';
+        if (mal) out.push({ mal: mal, arbiText: arbi, audio: savedAudio || '', writingPaths: liveHandwritingMemory[id] || null, hidden: row.getAttribute('data-hidden') === 'true' });
+    });
+    return out;
+}
+function saveCurrentChapterToStore() {
+    if (!currentChapterId || !chapterStore[currentChapterId]) return;
+    let st = chapterStore[currentChapterId];
+    st.pages = allPagesMemory; st.quiz = quizMemory; st.reading = readingPracticeMemory; st.points = pointsMemory;
+    st.words = captureLiveWords();
+    st.info = {
+        lessonName: document.getElementById('globalLessonName').value.trim(),
+        youtubeLink: document.getElementById('globalYoutubeLink').value.trim(),
+        lessonVideos: parseLessonVideos()
+    };
+}
+function resetChapterEditors() {
+    editingPageIndex = null; currentZones = []; currentAudioBlobs = []; selectedImageFile = null; readingPaths = []; savedQuizPathsForZone = null; workPDFFile = null;
+    ['imageUploader', 'workPdfUpload'].forEach(id => { let el = document.getElementById(id); if (el) el.value = ''; });
+    let el = document.getElementById('mappingSection'); if (el) el.style.display = 'none';
+    el = document.getElementById('zoneCount'); if (el) el.innerText = '(0 വാക്കുകൾ ചേർത്തു)';
+    el = document.getElementById('zoneEditContainer'); if (el) el.style.display = 'none';
+    el = document.getElementById('btnSavePageFinal'); if (el) el.innerText = DEFAULT_SAVE_PAGE_TEXT;
+    clearReadingDrawBoard(); clearQuizForm();
+}
+function applyChapterToUI(id) {
+    let st = chapterStore[id], ref = getChapterRef(id);
+    allPagesMemory = st.pages; quizMemory = st.quiz; readingPracticeMemory = st.reading; pointsMemory = st.points; liveWordsMemory = st.words;
+    workPDFUrl = st.workPdf || '';
+    resetChapterEditors();
+    document.getElementById('globalChapter').value = ref ? ref.ch.name : '';
+    document.getElementById('globalLessonName').value = st.info.lessonName || '';
+    document.getElementById('globalYoutubeLink').value = st.info.youtubeLink || '';
+    document.getElementById('lessonVideosInput').value = (st.info.lessonVideos || []).map(v => v.lesson + ' | ' + v.link).join('\n');
+    document.getElementById('pdfStatus').innerHTML = st.workPdf ? '📄 ഈ ചാപ്റ്ററിന് വർക്ക്ഷീറ്റ് PDF നിലവിലുണ്ട്' : '';
+    document.getElementById('chapterEditorTitle').innerText = ref ? `${ref.cls.name} › ${ref.sub.name} › ${ref.ch.name}` : '';
+    liveHandwritingMemory = {};
+    document.getElementById('liveWordsContainer').innerHTML = '';
+    if (liveWordsMemory.length === 0) addNewLiveWordRow(); else renderLiveWordsList();
+    document.getElementById('lessonNum').value = 1;
+    renderExistingPagesList(); renderExistingQuizList(); renderReadingLessonsList(); renderPointsList();
+}
+function showEditor(show) {
+    document.getElementById('chapterEditorBox').style.display = show ? 'block' : 'none';
+    document.getElementById('tabContainer').style.display = show ? '' : 'none';
+    if (show) switchTab(lastTab);
+    else ['book', 'quiz', 'liveword', 'reading', 'points'].forEach(t => { document.getElementById('section-' + t).style.display = 'none'; });
+}
+let _origSwitchTab = switchTab;
+switchTab = function (t) { lastTab = t; _origSwitchTab(t); };
+
+function editorBusy() { return editingPageIndex !== null || currentZones.length > 0; }
+function confirmLeaveChapter() {
+    if (currentChapterId && editorBusy()) return confirm('ഈ പേജിന്റെ എഡിറ്റിങ് പൂർത്തിയായിട്ടില്ല. മാറിയാൽ ആ മാറ്റങ്ങൾ നഷ്ടമാകും. തുടരണോ?');
+    return true;
+}
+
+/* ---------- ക്ലാസ്സ് / വിഷയം / ചാപ്റ്റർ ബാറുകൾ ---------- */
+function mkBtn(cls, text, fn, title) {
+    let b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.onclick = fn; if (title) b.title = title; return b;
+}
+function renderClassBar() {
+    let bar = document.getElementById('classBar'); bar.innerHTML = '';
+    curriculum.classes.forEach(c => bar.appendChild(mkBtn('menu-btn' + (c.id === currentClassId ? ' active' : ''), c.name, () => openClass(c.id))));
+    bar.appendChild(mkBtn('menu-btn tool', '➕ ക്ലാസ്സ്', addClass));
+    if (currentClassId) {
+        bar.appendChild(mkBtn('menu-btn tool', '◀', () => moveClass(-1), 'ഇടത്തേക്ക്'));
+        bar.appendChild(mkBtn('menu-btn tool', '▶', () => moveClass(1), 'വലത്തേക്ക്'));
+        bar.appendChild(mkBtn('menu-btn tool', '✏️', renameClass, 'പേര് മാറ്റുക'));
+        bar.appendChild(mkBtn('menu-btn tool', '🗑️', deleteClass, 'ഒഴിവാക്കുക'));
+    }
+}
+function renderSubjectBar() {
+    let bar = document.getElementById('subjectBar'); bar.innerHTML = '';
+    let cls = getClass(currentClassId);
+    document.getElementById('classLabel').innerText = cls ? '— ' + cls.name : '';
+    if (!cls) { bar.innerHTML = '<span style="font-size:12px;color:#999;">ആദ്യം ഒരു ക്ലാസ്സ് ചേർക്കുക/തിരഞ്ഞെടുക്കുക.</span>'; return; }
+    cls.subjects.forEach(s => bar.appendChild(mkBtn('menu-btn subj' + (s.id === currentSubjectId ? ' active' : ''), s.name, () => openSubject(s.id))));
+    bar.appendChild(mkBtn('menu-btn tool', '➕ വിഷയം', addSubject));
+    if (currentSubjectId) {
+        bar.appendChild(mkBtn('menu-btn tool', '✏️', renameSubject, 'പേര് മാറ്റുക'));
+        bar.appendChild(mkBtn('menu-btn tool', '🗑️', deleteSubject, 'ഒഴിവാക്കുക'));
+    }
+}
+function renderChapterBar() {
+    let bar = document.getElementById('chapterBar'); bar.innerHTML = '';
+    let cls = getClass(currentClassId), sub = getSubject(cls, currentSubjectId);
+    document.getElementById('subjectLabel').innerText = sub ? '— ' + sub.name : '';
+    if (!sub) { bar.innerHTML = '<span style="font-size:12px;color:#999;">ഒരു വിഷയം ചേർക്കുക/തിരഞ്ഞെടുക്കുക.</span>'; return; }
+    sub.chapters.forEach((ch, i) => {
+        let b = document.createElement('button'); b.type = 'button';
+        b.className = 'round-chap' + (ch.id === currentChapterId ? ' active' : '') + (ch.hidden ? ' hid' : '');
+        b.title = ch.name; b.onclick = () => openChapter(ch.id);
+        let n = document.createElement('b'); n.textContent = i + 1;
+        let t = document.createElement('span'); t.textContent = ch.name;
+        b.append(n, t); bar.appendChild(b);
+    });
+    let add = document.createElement('button'); add.type = 'button'; add.className = 'round-chap add'; add.textContent = '+'; add.title = 'പുതിയ ചാപ്റ്റർ'; add.onclick = addChapter;
+    bar.appendChild(add);
+}
+function renderAll() {
+    renderClassBar(); renderSubjectBar(); renderChapterBar(); renderTimetable(); renderStatusStudents(); fillStudentClassSelect(); loadStudentManageList();
+}
+
+function openClass(id) {
+    if (!confirmLeaveChapter()) return;
+    saveCurrentChapterToStore();
+    currentClassId = id; let cls = getClass(id);
+    currentSubjectId = cls && cls.subjects[0] ? cls.subjects[0].id : null; currentChapterId = null;
+    showEditor(false); renderAll();
+}
+function openSubject(id) {
+    if (!confirmLeaveChapter()) return;
+    saveCurrentChapterToStore(); currentSubjectId = id; currentChapterId = null; showEditor(false); renderAll();
+}
+function openChapter(id) {
+    if (id === currentChapterId) return;
+    if (!confirmLeaveChapter()) return;
+    saveCurrentChapterToStore();
+    currentChapterId = id;
+    if (!chapterStore[id]) chapterStore[id] = emptyChapterStore(false);
+    applyChapterToUI(id); showEditor(true); renderAll();
+    document.getElementById('chapterEditorBox').scrollIntoView({ behavior: 'smooth' });
+}
+function onChapterNameInput() {
+    let ref = getChapterRef(currentChapterId); if (!ref) return;
+    ref.ch.name = document.getElementById('globalChapter').value;
+    document.getElementById('chapterEditorTitle').innerText = `${ref.cls.name} › ${ref.sub.name} › ${ref.ch.name}`;
+    renderChapterBar(); renderTimetable(); renderStatusList();
+}
+
+/* ---------- ചേർക്കൽ / പേര് മാറ്റൽ / ഒഴിവാക്കൽ ---------- */
+function addClass() {
+    let name = (prompt('പുതിയ ക്ലാസ്സിന്റെ പേര് (ഉദാ: Class 4):') || '').trim(); if (!name) return;
+    let c = { id: uid('cls'), name: name, subjects: [], timetable: [] };
+    curriculum.classes.push(c); openClass(c.id);
+}
+function renameClass() {
+    let c = getClass(currentClassId); if (!c) return;
+    let n = (prompt('ക്ലാസ്സിന്റെ പുതിയ പേര്:', c.name) || '').trim(); if (!n) return;
+    c.name = n; renderAll();
+}
+function moveClass(d) {
+    let i = curriculum.classes.findIndex(c => c.id === currentClassId), j = i + d;
+    if (i < 0 || j < 0 || j >= curriculum.classes.length) return;
+    [curriculum.classes[i], curriculum.classes[j]] = [curriculum.classes[j], curriculum.classes[i]]; renderAll();
+}
+function removeChapterData(chId) {
+    let st = chapterStore[chId];
+    if (st && st.persisted) deletedChapterIds.push(chId);
+    delete chapterStore[chId];
+    curriculum.classes.forEach(c => { c.timetable = c.timetable.filter(x => x !== chId); });
+    Object.values(curriculum.students).forEach(m => Object.values(m).forEach(rec => { if (rec && rec.status) delete rec.status[chId]; }));
+}
+function deleteClass() {
+    let c = getClass(currentClassId); if (!c) return;
+    if (!confirm(`"${c.name}" ക്ലാസ്സും അതിലെ എല്ലാ വിഷയങ്ങളും ചാപ്റ്ററുകളും ഒഴിവാക്കണോ?`)) return;
+    c.subjects.forEach(s => s.chapters.forEach(ch => removeChapterData(ch.id)));
+    curriculum.classes = curriculum.classes.filter(x => x.id !== c.id);
+    Object.values(curriculum.students).forEach(m => Object.values(m).forEach(rec => { if (rec && rec.classId === c.id) { rec.classId = ''; rec.status = {}; } }));
+    currentChapterId = null; currentClassId = curriculum.classes[0] ? curriculum.classes[0].id : null;
+    let nc = getClass(currentClassId); currentSubjectId = nc && nc.subjects[0] ? nc.subjects[0].id : null;
+    showEditor(false); renderAll();
+}
+function addSubject() {
+    let cls = getClass(currentClassId); if (!cls) return alert('ആദ്യം ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക!');
+    let name = (prompt('വിഷയത്തിന്റെ പേര് (ഉദാ: ഫിഖ്ഹ്):') || '').trim(); if (!name) return;
+    let s = { id: uid('sub'), name: name, chapters: [] }; cls.subjects.push(s); openSubject(s.id);
+}
+function renameSubject() {
+    let s = getSubject(getClass(currentClassId), currentSubjectId); if (!s) return;
+    let n = (prompt('വിഷയത്തിന്റെ പുതിയ പേര്:', s.name) || '').trim(); if (!n) return;
+    s.name = n; renderAll();
+}
+function deleteSubject() {
+    let cls = getClass(currentClassId), s = getSubject(cls, currentSubjectId); if (!s) return;
+    if (!confirm(`"${s.name}" വിഷയവും അതിലെ എല്ലാ ചാപ്റ്ററുകളും ഒഴിവാക്കണോ?`)) return;
+    s.chapters.forEach(ch => removeChapterData(ch.id));
+    cls.subjects = cls.subjects.filter(x => x.id !== s.id);
+    currentChapterId = null; currentSubjectId = cls.subjects[0] ? cls.subjects[0].id : null;
+    showEditor(false); renderAll();
+}
+function addChapter() {
+    let cls = getClass(currentClassId), sub = getSubject(cls, currentSubjectId); if (!sub) return alert('ആദ്യം വിഷയം തിരഞ്ഞെടുക്കുക!');
+    let name = (prompt('പുതിയ ചാപ്റ്ററിന്റെ പേര്:', 'Chapter ' + (sub.chapters.length + 1)) || '').trim(); if (!name) return;
+    let ch = { id: uid('ch'), name: name, hidden: false };
+    sub.chapters.push(ch); cls.timetable.push(ch.id); chapterStore[ch.id] = emptyChapterStore(false);
+    openChapter(ch.id);
+}
+function toggleChapterHidden() {
+    let ref = getChapterRef(currentChapterId); if (!ref) return;
+    ref.ch.hidden = !ref.ch.hidden; renderChapterBar(); alert(ref.ch.hidden ? 'ഈ ചാപ്റ്റർ കുട്ടികൾക്ക് കാണില്ല (Hidden).' : 'ഈ ചാപ്റ്റർ കുട്ടികൾക്ക് കാണാം.');
+}
+function deleteCurrentChapter() {
+    let ref = getChapterRef(currentChapterId); if (!ref) return;
+    if (!confirm(`"${ref.ch.name}" ചാപ്റ്റർ ഒഴിവാക്കണോ? ഇത് തിരികെ എടുക്കാൻ കഴിയില്ല.`)) return;
+    let id = currentChapterId; currentChapterId = null;
+    ref.sub.chapters = ref.sub.chapters.filter(c => c.id !== id); removeChapterData(id);
+    showEditor(false); renderAll();
+}
+
+/* ---------- മദ്രസ & കുട്ടികൾ ---------- */
+function studentRec(m, s) { return (curriculum.students[m] || {})[s] || null; }
+function setStudentRec(m, s, rec) { if (!curriculum.students[m]) curriculum.students[m] = {}; curriculum.students[m][s] = rec; }
+function makeRec(classId) {
+    let cls = getClass(classId), status = {};
+    if (cls) cls.timetable.forEach((id, i) => { status[id] = i === 0 ? 'unlocked' : 'locked'; });
+    return { classId: classId || '', status: status };
+}
+function fillStudentClassSelect() {
+    let sel = document.getElementById('studentClassSelect'); let prev = sel.value; sel.innerHTML = '';
+    curriculum.classes.forEach(c => { let o = document.createElement('option'); o.value = c.id; o.textContent = c.name; sel.appendChild(o); });
+    if (prev && getClass(prev)) sel.value = prev; else if (currentClassId) sel.value = currentClassId;
+}
+function onMadrasaChange() { loadStudentManageList(); renderStatusStudents(); }
+
+function loadStudentManageList() {
+    let container = document.getElementById('studentManageList'); container.innerHTML = '';
+    let madrasa = document.getElementById('madrasaSelect').value; if (!madrasa || !masterSchoolData[madrasa]) return;
+    masterSchoolData[madrasa].sort().forEach(student => {
+        let hidden = !!(visibilityData.students[madrasa] && visibilityData.students[madrasa][student]);
+        let rec = studentRec(madrasa, student);
+        let div = document.createElement('div'); div.className = 'std-row' + (hidden ? ' hidden-page' : '');
+        let label = document.createElement('span'); label.textContent = (hidden ? '🙈 ' : '👤 ') + student; label.style.flex = '1 1 120px';
+        let sel = document.createElement('select');
+        let o0 = document.createElement('option'); o0.value = ''; o0.textContent = '— ക്ലാസ്സ് —'; sel.appendChild(o0);
+        curriculum.classes.forEach(c => { let o = document.createElement('option'); o.value = c.id; o.textContent = c.name; sel.appendChild(o); });
+        sel.value = rec && getClass(rec.classId) ? rec.classId : '';
+        sel.onchange = () => setStudentClass(madrasa, student, sel.value);
+        let promo = mkBtn('btn-action', '🎓 പ്രമോഷൻ', () => promoteStudent(madrasa, student));
+        let toggle = mkBtn('btn-action', hidden ? '🔓' : '👁️', () => toggleStudentHidden(madrasa, student));
+        let del = mkBtn('btn-danger', '🗑️', () => deleteStudent(madrasa, student));
+        div.append(label, sel, promo, toggle, del); container.appendChild(div);
+    });
+}
+function addStudentData() {
+    let madrasa = document.getElementById('madrasaSelect').value; let student = document.getElementById('studentName').value.trim();
+    let classId = document.getElementById('studentClassSelect').value;
+    if (!madrasa) return alert('ആദ്യം മദ്രസ തിരഞ്ഞെടുക്കുക!'); if (!student) return alert('പേര് എഴുതുക!');
+    if (!classId) return alert('കുട്ടിയുടെ ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക! (ആദ്യം ക്ലാസ്സ് ചേർക്കണം)');
+    if (masterSchoolData[madrasa].includes(student)) return alert('ഈ കുട്ടി നിലവിലുണ്ട്!');
+    masterSchoolData[madrasa].push(student); setStudentRec(madrasa, student, makeRec(classId));
+    document.getElementById('studentName').value = ''; loadStudentManageList(); renderStatusStudents();
+}
+function setStudentClass(m, s, classId) { setStudentRec(m, s, makeRec(classId)); loadStudentManageList(); renderStatusStudents(); }
+function promoteStudent(m, s) {
+    let rec = studentRec(m, s); let i = rec ? curriculum.classes.findIndex(c => c.id === rec.classId) : -1;
+    if (i < 0) return alert('ആദ്യം കുട്ടിയുടെ ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക!');
+    if (i >= curriculum.classes.length - 1) return alert('ഇത് അവസാന ക്ലാസ്സാണ്; അടുത്ത ക്ലാസ്സ് ചേർത്ത ശേഷം പ്രമോഷൻ നൽകുക.');
+    let next = curriculum.classes[i + 1];
+    if (!confirm(`${s} എന്ന കുട്ടിയെ "${curriculum.classes[i].name}" ൽ നിന്ന് "${next.name}" ലേക്ക് പ്രമോട്ട് ചെയ്യണോ? പുതിയ ക്ലാസ്സിലെ ആദ്യ പാഠം മാത്രം അൺലോക്ക് ആകും.`)) return;
+    setStudentRec(m, s, makeRec(next.id)); loadStudentManageList(); renderStatusStudents();
+}
+function deleteStudent(madrasa, student) {
+    if (confirm(`തീർച്ചയായും ${student} എന്ന കുട്ടിയെ ഒഴിവാക്കണോ?`)) {
+        masterSchoolData[madrasa] = masterSchoolData[madrasa].filter(s => s !== student);
+        if (curriculum.students[madrasa]) delete curriculum.students[madrasa][student];
+        loadStudentManageList(); renderStatusStudents();
+    }
+}
+function deleteMadrasa(name) {
+    if (confirm(`തീർച്ചയായും ${name} മദ്രസയും ഒഴിവാക്കണോ?`)) {
+        delete masterSchoolData[name]; delete curriculum.students[name];
+        loadDropdowns(); loadMadrasaManageList(); loadStudentManageList(); renderStatusStudents();
+    }
+}
+let _origAddMadrasa = addMadrasaData;
+addMadrasaData = function () { _origAddMadrasa(); onMadrasaChange(); };
+
+/* ---------- ടൈംടേബിൾ & ലോക്ക്/അൺലോക്ക് ---------- */
+function renderTimetable() {
+    let box = document.getElementById('timetableList'); box.innerHTML = '';
+    let cls = getClass(currentClassId);
+    if (!cls || cls.timetable.length === 0) { box.innerHTML = '<p style="font-size:12px;color:#999;">ഈ ക്ലാസ്സിൽ ചാപ്റ്ററുകൾ ഒന്നുമില്ല.</p>'; return; }
+    let h = document.createElement('p'); h.style.cssText = 'font-size:12px;color:#555;margin:0 0 6px 0;'; h.textContent = `${cls.name} — പഠന ക്രമം (🔼/🔽 ഉപയോഗിച്ച് മാറ്റാം):`; box.appendChild(h);
+    cls.timetable.forEach((id, i) => {
+        let ref = getChapterRef(id); if (!ref) return;
+        let div = document.createElement('div'); div.className = 'manage-item' + (ref.ch.hidden ? ' hidden-page' : '');
+        let t = document.createElement('span'); t.textContent = `${i + 1}. ${ref.sub.name} › ${ref.ch.name}`;
+        let a = document.createElement('div'); a.style.cssText = 'display:flex;gap:2px;';
+        a.append(mkBtn('btn-action', '🔼', () => moveTimetable(i, -1)), mkBtn('btn-action', '🔽', () => moveTimetable(i, 1)));
+        div.append(t, a); box.appendChild(div);
+    });
+}
+function moveTimetable(i, d) {
+    let cls = getClass(currentClassId), j = i + d; if (!cls || j < 0 || j >= cls.timetable.length) return;
+    [cls.timetable[i], cls.timetable[j]] = [cls.timetable[j], cls.timetable[i]]; renderTimetable(); renderStatusList();
+}
+function renderStatusStudents() {
+    let sel = document.getElementById('statusStudentSelect'); let prev = sel.value; sel.innerHTML = '';
+    let m = document.getElementById('madrasaSelect').value;
+    (masterSchoolData[m] || []).slice().sort().forEach(s => {
+        let rec = studentRec(m, s);
+        if (rec && rec.classId === currentClassId) { let o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); }
+    });
+    if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    renderStatusList();
+}
+function effStatus(cls, rec, id) {
+    if (rec && rec.status && rec.status[id]) return rec.status[id];
+    return cls.timetable[0] === id ? 'unlocked' : 'locked';
+}
+function renderStatusList() {
+    let box = document.getElementById('statusList'); box.innerHTML = '';
+    let cls = getClass(currentClassId), m = document.getElementById('madrasaSelect').value, s = document.getElementById('statusStudentSelect').value;
+    if (!cls || !s) { box.innerHTML = '<p style="font-size:12px;color:#999;">ഈ മദ്രസയിൽ ഈ ക്ലാസ്സിൽ കുട്ടികളില്ല.</p>'; return; }
+    let rec = studentRec(m, s);
+    let all = document.createElement('div'); all.style.cssText = 'display:flex;gap:4px;margin:6px 0;flex-wrap:wrap;';
+    ['unlocked', 'pending', 'locked'].forEach(v => all.appendChild(mkBtn('btn-action', 'എല്ലാം ' + STATUS_LABELS[v], () => setAllStatus(m, s, v))));
+    box.appendChild(all);
+    cls.timetable.forEach((id, i) => {
+        let ref = getChapterRef(id); if (!ref) return;
+        let st = effStatus(cls, rec, id);
+        let div = document.createElement('div'); div.className = 'manage-item st-' + st;
+        let t = document.createElement('span'); t.textContent = `${i + 1}. ${ref.sub.name} › ${ref.ch.name}`;
+        let sel = document.createElement('select'); sel.style.cssText = 'width:auto;margin:0;padding:5px;font-size:13px;';
+        Object.keys(STATUS_LABELS).forEach(k => { let o = document.createElement('option'); o.value = k; o.textContent = STATUS_LABELS[k]; sel.appendChild(o); });
+        sel.value = st; sel.onchange = () => { setChapterStatus(m, s, id, sel.value); };
+        div.append(t, sel); box.appendChild(div);
+    });
+}
+function setChapterStatus(m, s, id, val) {
+    let rec = studentRec(m, s) || makeRec(currentClassId); if (!rec.status) rec.status = {};
+    rec.status[id] = val; setStudentRec(m, s, rec); renderStatusList();
+}
+function setAllStatus(m, s, val) {
+    let cls = getClass(currentClassId), rec = studentRec(m, s) || makeRec(currentClassId); rec.status = {};
+    cls.timetable.forEach(id => { rec.status[id] = val; }); setStudentRec(m, s, rec); renderStatusList();
+}
+
+/* ---------- വർക്ക്ഷീറ്റ് PDF (ചാപ്റ്റർ തിരിച്ച്) ---------- */
+async function saveWorkPDF() {
+    let token = document.getElementById('ghToken').value.trim();
+    if (!token) return alert('GitHub Token നൽകുക');
+    if (!currentChapterId) return alert('ആദ്യം ഒരു ചാപ്റ്റർ തിരഞ്ഞെടുക്കുക');
+    if (!workPDFFile) return alert('PDF തിരഞ്ഞെടുക്കുക');
+    let id = currentChapterId;
+    let fileName = 'work_pdf_' + Date.now() + '.pdf';
+    await uploadToGitHubAPI('data/' + fileName, workPDFFile, token);
+    let pdfData = { pdf: 'data/' + fileName };
+    await uploadToGitHubAPI(`data/chapters/${id}/work_pdf.json`, new Blob([JSON.stringify(pdfData, null, 2)], { type: 'application/json' }), token);
+    if (chapterStore[id]) { chapterStore[id].workPdf = pdfData.pdf; chapterStore[id].orig.work = snap(pdfData); chapterStore[id].persisted = true; }
+    workPDFUrl = pdfData.pdf;
+    document.getElementById('pdfStatus').innerHTML = '✅ PDF വിജയകരമായി അപ്‌ലോഡ് ചെയ്തു';
+}
+
+/* ---------- GitHub-ൽ നിന്ന് ലോഡ് ---------- */
+async function loadOldDataFromGitHub(keep) {
+    keep = (keep && typeof keep === 'object' && !(keep instanceof Event)) ? keep : {};
+    dataLoadFailed = false;
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    chapterStore = {}; deletedChapterIds = []; origCurrSnap = null; origAggSnap = null; curriculum = { classes: [], students: {} };
+    try {
+        let res1 = await ghFetch('data/master_list.json?t=' + Date.now()); if (res1.ok) masterSchoolData = await res1.json();
+        let visRes = await ghFetch('data/visibility.json?t=' + Date.now());
+        if (visRes.ok) visibilityData = Object.assign({ madrasas: {}, students: {} }, await visRes.json());
+    } catch (e) { dataLoadFailed = true; }
+    try {
+        let cj = await readJsonFile('data/curriculum_data.json');
+        if (cj && Array.isArray(cj.classes)) {
+            curriculum = { classes: cj.classes.map(normClass), students: cj.students || {} };
+            origCurrSnap = snap(cj);
+            let ids = []; curriculum.classes.forEach(c => c.subjects.forEach(s => s.chapters.forEach(ch => ids.push(ch.id))));
+            await Promise.all(ids.map(async id => { chapterStore[id] = await loadChapterStore(`data/chapters/${id}/`, true); }));
+        } else {
+            // പഴയ ഘടന (ഒറ്റ പാഠം) → ഒരു ക്ലാസ്സ്/വിഷയം/ചാപ്റ്ററായി മാറ്റുന്നു
+            let st = await loadChapterStore('data/', false); let gi = st.globalInfoRaw || {};
+            let cls = { id: 'cls_1', name: gi.class || 'Class 1', subjects: [], timetable: [] };
+            if (st.globalInfoRaw || st.pages.length || st.quiz.length || st.words.length || st.reading.length || st.points.length) {
+                cls.subjects.push({ id: 'sub_1', name: gi.subject || 'വിഷയം', chapters: [{ id: 'ch_1', name: gi.chapter || 'Chapter 1', hidden: false }] });
+                chapterStore['ch_1'] = st;
+            }
+            curriculum.classes.push(normClass(cls));
+        }
+        origAggSnap = snap(await readJsonFile('data/data.json'));
+    } catch (e) { dataLoadFailed = true; }
+    curriculum.classes.forEach(c => c.subjects.forEach(s => s.chapters.forEach(ch => { if (!chapterStore[ch.id]) chapterStore[ch.id] = emptyChapterStore(true); })));
+    currentClassId = getClass(keep.classId) ? keep.classId : (curriculum.classes[0] ? curriculum.classes[0].id : null);
+    let cls = getClass(currentClassId);
+    currentSubjectId = getSubject(cls, keep.subjectId) ? keep.subjectId : (cls && cls.subjects[0] ? cls.subjects[0].id : null);
+    currentChapterId = null;
+    loadDropdowns(); loadMadrasaManageList(); renderAll();
+    if (keep.chapterId && getChapterRef(keep.chapterId)) openChapter(keep.chapterId); else showEditor(false);
+    let ss = document.getElementById('syncStatus');
+    if (dataLoadFailed) { ss.innerText = '⚠️ ഡാറ്റ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല. പേജ് റീഫ്രഷ് ചെയ്യുക.'; ss.style.color = '#c0392b'; }
+    else { ss.innerText = '✅ ഗിറ്റ്ഹബ്ബ് ഡാറ്റ സിങ്ക് പൂർത്തിയായി!'; ss.style.color = '#27ae60'; }
+    document.getElementById('loadingOverlay').style.display = 'none';
+}
+
+/* ---------- GitHub-ലേക്ക് പബ്ലിഷ് ---------- */
+async function uploadIfChanged(path, obj, origSnap, token, isEmpty) {
+    if (origSnap == null && isEmpty) return false;
+    if (origSnap != null && origSnap === snap(obj)) return false;
+    let blob = new Blob([JSON.stringify(Object.assign({ version: Date.now() }, obj), null, 2)], { type: 'application/json' });
+    await uploadToGitHubAPI(path, blob, token); return true;
+}
+async function deleteFromGitHub(path, token) {
+    const url = `https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/${path}`;
+    try {
+        let r = await fetch(url + `?ref=${GH_BRANCH}`, { headers: { Authorization: `token ${token}` } }); if (!r.ok) return;
+        let d = await r.json();
+        await fetch(url, { method: 'DELETE', headers: { Authorization: `token ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Admin: remove ' + path, sha: d.sha, branch: GH_BRANCH }) });
+    } catch (e) { }
+}
+
+async function publishChapterFiles(cls, sub, ch, st, token, label) {
+    let base = `data/chapters/${ch.id}/`, tag = `[${cls.name} › ${sub.name} › ${ch.name}] `, T = document.getElementById('loadText');
+    let infoObj = { class: cls.name, subject: sub.name, part: '', chapter: ch.name, lessonName: st.info.lessonName || '', youtubeLink: st.info.youtubeLink || '', lessonVideos: st.info.lessonVideos || [] };
+    let pagesJson = [];
+    for (let p = 0; p < st.pages.length; p++) {
+        let pageItem = st.pages[p], img = '';
+        if (pageItem.isNewPage) {
+            img = `page_${ch.id}_${Date.now()}_${p}_image.jpg`; T.innerText = tag + `📸 പേജ് ${p + 1} ചിത്രം അപ്‌ലോഡ്...`;
+            await uploadToGitHubAPI(`data/${img}`, pageItem.imageFile, token);
+        } else img = pageItem.image.split('/').pop().split('?')[0];
+        let zones = [];
+        for (let z = 0; z < pageItem.zones.length; z++) {
+            let zi = pageItem.zones[z], aName = '';
+            if (zi.localAudioIndex !== undefined && pageItem.audioBlobs && pageItem.audioBlobs[zi.localAudioIndex]) {
+                aName = `audio_${ch.id}_${Date.now()}_p${p}_z${z}.mp3`; T.innerText = tag + `🎙️ പേജ് ${p + 1} - ഓഡിയോ ${z + 1}...`;
+                await uploadToGitHubAPI(`data/${aName}`, pageItem.audioBlobs[zi.localAudioIndex], token);
+            } else aName = zi.audioSrc ? zi.audioSrc.split('/').pop().split('?')[0] : '';
+            zones.push({ coords: zi.coords, text: zi.text || '', audioSrc: aName ? `data/${aName}` : '', writingPaths: zi.writingPaths || null, linePaths: zi.linePaths || null });
+        }
+        pagesJson.push({ image: `data/${img}`, lesson: pageItem.lesson || 1, zones: zones, readingPaths: pageItem.readingPaths || null, hidden: pageItem.hidden ? true : false });
+    }
+    T.innerText = tag + '📖 പാഠപുസ്തകം...';
+    let bookEmpty = pagesJson.length === 0 && !infoObj.lessonName && !infoObj.youtubeLink && infoObj.lessonVideos.length === 0;
+    await uploadIfChanged(base + 'data_book.json', { globalInfo: infoObj, pages: pagesJson }, st.orig.book, token, bookEmpty);
+
+    let quizJson = [];
+    for (let i = 0; i < st.quiz.length; i++) {
+        let item = st.quiz[i];
+        let urls = { q: item.qSrc || '', correct: item.correctSrc || '', wrong1: item.wrong1Src || '', wrong2: item.wrong2Src || '' };
+        if (item.isNew && item.blobs) {
+            T.innerText = tag + `🎙️ ക്വിസ്സ് ${i + 1} ഓഡിയോ...`;
+            for (let t of ['q', 'correct', 'wrong1', 'wrong2']) if (item.blobs[t]) {
+                let ext = item.blobs[t].type && item.blobs[t].type.includes('mp4') ? 'mp4' : 'webm';
+                let fn = `quiz_${ch.id}_${Date.now()}_q${i}_${t}.${ext}`;
+                await uploadToGitHubAPI(`data/${fn}`, item.blobs[t], token); urls[t] = `data/${fn}`;
+            }
+        }
+        quizJson.push({ qText: item.qText, correctText: item.correctText, wrong1Text: item.wrong1Text, wrong2Text: item.wrong2Text, qSrc: urls.q, correctSrc: urls.correct, wrong1Src: urls.wrong1, wrong2Src: urls.wrong2, hidden: !!item.hidden });
+    }
+    await uploadIfChanged(base + 'quiz_data.json', { quizInfo: infoObj, questions: quizJson }, st.orig.quiz, token, quizJson.length === 0);
+
+    await uploadIfChanged(base + 'data.json', { words: st.words }, st.orig.words, token, st.words.length === 0);
+    await uploadIfChanged(base + 'data_reading.json', { lessons: st.reading }, st.orig.reading, token, st.reading.length === 0);
+
+    let pointsJson = [];
+    for (let k = 0; k < st.points.length; k++) {
+        let pItem = st.points[k], name = '';
+        if (pItem.isNew && pItem.blob) {
+            let ext = pItem.blob.type.includes('mp4') ? 'mp4' : 'webm'; name = `point_${ch.id}_${Date.now()}_${k}.${ext}`;
+            await uploadToGitHubAPI(`data/${name}`, pItem.blob, token);
+        } else name = pItem.audio ? pItem.audio.split('/').pop().split('?')[0] : '';
+        pointsJson.push({ text: pItem.text, hidden: !!pItem.hidden, audio: name ? `data/${name}` : '' });
+    }
+    await uploadIfChanged(base + 'data_points.json', { points: pointsJson }, st.orig.points, token, pointsJson.length === 0);
+}
+
+async function publishToGitHubDirectly() {
+    if (dataLoadFailed) return alert('പഴയ ഡാറ്റ ലോഡ് ആയിട്ടില്ല. പഴയ ഡാറ്റ മായാതിരിക്കാൻ പബ്ലിഷ് തടഞ്ഞിരിക്കുന്നു. പേജ് റീഫ്രഷ് ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.');
+    let token = document.getElementById('ghToken').value.trim(); if (!token) return alert('താങ്കളുടെ GitHub ടോക്കൺ നൽകുക!');
+    saveCurrentChapterToStore();
+    const overlay = document.getElementById('loadingOverlay'), T = document.getElementById('loadText'); overlay.style.display = 'flex';
+    let keep = { classId: currentClassId, subjectId: currentSubjectId, chapterId: currentChapterId };
+    try {
+        T.innerText = '📝 മദ്രസ/കുട്ടികളുടെ ലിസ്റ്റ് അപ്ഡേറ്റ് ചെയ്യുന്നു...';
+        await uploadToGitHubAPI('data/master_list.json', new Blob([JSON.stringify(masterSchoolData, null, 2)], { type: 'application/json' }), token);
+        await uploadToGitHubAPI('data/visibility.json', new Blob([JSON.stringify(visibilityData, null, 2)], { type: 'application/json' }), token);
+
+        let aggWords = [];
+        for (let cls of curriculum.classes) for (let sub of cls.subjects) for (let ch of sub.chapters) {
+            let st = chapterStore[ch.id]; if (!st) continue;
+            await publishChapterFiles(cls, sub, ch, st, token);
+            if (!ch.hidden) st.words.filter(w => !w.hidden).forEach(w => aggWords.push(w));
+        }
+        T.innerText = '🗂️ കരിക്കുലം (ക്ലാസ്സ്, ടൈംടേബിൾ, കുട്ടികൾ) അപ്ഡേറ്റ് ചെയ്യുന്നു...';
+        await uploadIfChanged('data/curriculum_data.json', { classes: curriculum.classes, students: curriculum.students }, origCurrSnap, token, false);
+        // പഴയ liveword.html-നു വേണ്ടി: എല്ലാ ചാപ്റ്ററുകളിലെയും വാക്കുകൾ ഒന്നിച്ച്
+        await uploadIfChanged('data/data.json', { globalInfo: { class: '', subject: '', part: '', lessonName: '' }, words: aggWords }, origAggSnap, token, aggWords.length === 0);
+        for (let id of deletedChapterIds) for (let n of ['data_book.json', 'quiz_data.json', 'data.json', 'data_reading.json', 'data_points.json', 'work_pdf.json']) await deleteFromGitHub(`data/chapters/${id}/${n}`, token);
+
+        document.getElementById('totalStatusText').innerText = '🎉 എല്ലാം വിജയകരമായി GitHub-ലേക്ക് സേവ് ചെയ്തിരിക്കുന്നു!';
+        alert('🚀 എല്ലാ ഡാറ്റയും GitHub-ലേക്ക് അപ്‌ലോഡ് ആയിട്ടുണ്ട്.');
+        loadOldDataFromGitHub(keep);
+    } catch (err) {
+        alert('⚠️ അപ്‌ലോഡിങ് പരാജയപ്പെട്ടു: ' + err.message);
+        document.getElementById('totalStatusText').innerText = '❌ പരാജയപ്പെട്ടു!';
+    } finally { overlay.style.display = 'none'; }
+}
+
 </script>
 
 </body> 
-    </html>
+</html>
