@@ -1,0 +1,77 @@
+{
+  "version": 1796995437299,
+  "classes": [
+    {
+      "id": "cls_1",
+      "name": "5",
+      "subjects": [
+        {
+          "id": "sub_1",
+          "name": "ദുരുസ്",
+          "chapters": [
+            {
+              "id": "ch_1",
+              "name": "Full",
+              "hidden": false
+            }
+          ]
+        }
+      ],
+      "timetable": [
+        "ch_1"
+      ]
+    }
+  ],
+  "students": {
+    "ഇൽഫത്തുൽ ഇസ്ലാം": {
+      "Ayan": {
+        "classId": "cls_1",
+        "status": {
+          "ch_1": "unlocked"
+        }
+      },
+      "Azim": {
+        "classId": "cls_1",
+        "status": {
+          "ch_1": "unlocked"
+        }
+      },
+      "Rayan": {
+        "classId": "cls_1",
+        "status": {
+          "ch_1": "unlocked"
+        }
+      },
+      "Shaziya": {
+        "classId": "cls_1",
+        "status": {
+          "ch_1": "unlocked"
+        }
+      },
+      "Sulthana": {
+        "classId": "cls_1",
+        "status": {
+          "ch_1": "unlocked"
+        }
+      },
+      "Yaseen": {
+        "classId": "cls_1",
+        "status": {
+          "ch_1": "unlocked"
+        }
+      },
+      "Zahran": {
+        "classId": "cls_1",
+        "status": {
+          "ch_1": "unlocked"
+        }
+      },
+      "Zidan": {
+        "classId": "cls_1",
+        "status": {
+          "ch_1": "unlocked"
+        }
+      }
+    }
+  }
+}
